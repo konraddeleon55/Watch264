@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="Watch264.Domain/Watch264.Domain.csproj" />
+  <Project Path="Watch264.Application/Watch264.Application.csproj" />
+  <Project Path="Watch264.Infrastructure/Watch264.Infrastructure.csproj" />
+  <Project Path="Watch264/Watch264.csproj" />
+  <Project Path="Watch264.Tests/Watch264.Tests.csproj" />
+</Solution>

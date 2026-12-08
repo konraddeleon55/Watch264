@@ -1,0 +1,79 @@
+<UserControl x:Class="Watch264.Presentation.Controls.InspectorPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:Watch264.Presentation.Controls"
+             Width="290">
+    <Border Background="{StaticResource SurfaceBrush}"
+            BorderBrush="{StaticResource BorderBrushDark}"
+            BorderThickness="1,0,0,0">
+        <Grid Margin="14,12">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- Stream Details -->
+            <StackPanel x:Name="StreamDetailsSection" Grid.Row="0" Margin="0,0,0,14">
+                <TextBlock Text="STREAM DETAILS" Style="{StaticResource SectionHeaderStyle}" />
+                <Border Style="{StaticResource CardBorderStyle}">
+                    <StackPanel>
+                        <controls:InspectorRow Label="File"
+                                               Value="{Binding FileName}"
+                                               ValueToolTip="{Binding FilePath}"
+                                               ValueTextTrimming="CharacterEllipsis" />
+                        <controls:InspectorRow Label="Size" Value="{Binding FileSize}" />
+                        <controls:InspectorRow Label="Resolution" Value="{Binding Resolution}" />
+                        <controls:InspectorRow Label="Profile / Level" Value="{Binding Profile}" />
+                        <controls:InspectorRow Label="Chroma / Depth" Value="{Binding Chroma}" />
+                        <controls:InspectorRow Label="VUI FPS" Value="{Binding VuiFps}" />
+                        <controls:InspectorRow Label="Total Frames" Value="{Binding TotalFrames}" />
+                        <controls:InspectorRow Label="Duration" Value="{Binding Duration}" />
+                        <controls:InspectorRow Label="IDR Keyframes" Value="{Binding Keyframes}" />
+                        <controls:InspectorRow Label="Avg GOP" Value="{Binding AvgGop}" />
+                        <controls:InspectorRow Label="Est. Bitrate" Value="{Binding Bitrate}" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <!-- Current Frame Details -->
+            <StackPanel Grid.Row="1" Margin="0,0,0,14">
+                <TextBlock Text="CURRENT FRAME" Style="{StaticResource SectionHeaderStyle}" />
+                <Border Style="{StaticResource CardBorderStyle}">
+                    <StackPanel>
+                        <controls:InspectorRow x:Name="FrameIndexRow" Label="Frame Index" />
+                        <controls:InspectorRow x:Name="FrameTimecodeRow" Label="Timecode" />
+                        <controls:InspectorRow Label="Slice Type">
+                            <controls:FrameTypeBadge x:Name="FrameTypeBadge"
+                                                     BadgePadding="7,1"
+                                                     HorizontalAlignment="Left"
+                                                     Margin="0,2" />
+                        </controls:InspectorRow>
+                        <controls:InspectorRow x:Name="ByteOffsetRow" Label="Byte Offset" IsMonospace="True" />
+                        <controls:InspectorRow x:Name="AuSizeRow" Label="AU Size" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <!-- Keyframes Header -->
+            <TextBlock Grid.Row="2"
+                       Text="KEYFRAMES (CLICK TO SEEK)"
+                       Style="{StaticResource SectionHeaderStyle}"
+                       Margin="0,0,0,6" />
+
+            <!-- Virtualized Keyframes ListBox -->
+            <ListBox x:Name="KeyframesListBox"
+                     Grid.Row="3"
+                     Background="{StaticResource ElevatedBrush}"
+                     BorderBrush="{StaticResource BorderBrushDark}"
+                     BorderThickness="1"
+                     Foreground="{StaticResource TextPrimaryBrush}"
+                     ItemContainerStyle="{StaticResource KeyframeListBoxItemStyle}"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                     VirtualizingPanel.IsVirtualizing="True"
+                     VirtualizingPanel.VirtualizationMode="Recycling"
+                     SelectionChanged="KeyframesListBox_SelectionChanged" />
+        </Grid>
+    </Border>
+</UserControl>

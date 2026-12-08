@@ -63,6 +63,13 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
+      - name: Install FFmpeg (for integration tests)
+        shell: pwsh
+        run: |
+          choco install ffmpeg -y --no-progress
+          ffmpeg -version
+          ffprobe -version
+
       - name: Run automated tests
         run: dotnet test Watch264.Tests/Watch264.Tests.csproj -c Release --verbosity normal
 
@@ -74,7 +81,10 @@ jobs:
         shell: pwsh
         run: |
           $version = "${{ steps.version.outputs.version }}"
-          $assetsDir = Join-Path $env:RUNNER_TEMP "release-assets"
+          $assetsDir = Join-Path $PWD "release-assets"
+          if (Test-Path $assetsDir) {
+            Remove-Item -Path $assetsDir -Recurse -Force
+          }
           New-Item -ItemType Directory -Path $assetsDir -Force | Out-Null
 
           $msiName = "Watch264-$version-x64.msi"
@@ -118,7 +128,7 @@ jobs:
         shell: pwsh
         run: |
           $version = "${{ steps.version.outputs.version }}"
-          $msiPath = Join-Path $env:RUNNER_TEMP "release-assets\Watch264-$version-x64.msi"
+          $msiPath = Join-Path $PWD "release-assets\Watch264-$version-x64.msi"
           $manifestOut = Join-Path $env:RUNNER_TEMP "winget-manifests"
           .\packaging\winget\generate-manifests.ps1 `
             -Version $version `
@@ -140,9 +150,9 @@ jobs:
           generate_release_notes: true
           prerelease: ${{ steps.version.outputs.is_prerelease == 'true' }}
           files: |
-            ${{ runner.temp }}/release-assets/Watch264-${{ steps.version.outputs.version }}-x64.msi
-            ${{ runner.temp }}/release-assets/Watch264-${{ steps.version.outputs.version }}-win-x64-portable.zip
-            ${{ runner.temp }}/release-assets/SHA256SUMS.txt
+            release-assets/Watch264-${{ steps.version.outputs.version }}-x64.msi
+            release-assets/Watch264-${{ steps.version.outputs.version }}-win-x64-portable.zip
+            release-assets/SHA264SUMS.txt
 
   publish-winget:
     needs: release

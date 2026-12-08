@@ -1,0 +1,9 @@
+<Project>
+  <PropertyGroup>
+    <Version Condition="'$(Version)' == ''">1.0.0</Version>
+    <Product>Watch264</Product>
+    <Company>Darnok Technologies, Inc.</Company>
+    <Authors>Darnok Technologies, Inc.</Authors>
+    <Copyright>Copyright © 2026 Darnok Technologies, Inc. All rights reserved.</Copyright>
+  </PropertyGroup>
+</Project>

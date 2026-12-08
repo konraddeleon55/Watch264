@@ -4,4 +4,8 @@
   <Project Path="Watch264.Infrastructure/Watch264.Infrastructure.csproj" />
   <Project Path="Watch264/Watch264.csproj" />
   <Project Path="Watch264.Tests/Watch264.Tests.csproj" />
+  <Project Path="Watch264.Installer/Watch264.Installer.wixproj">
+    <Build Solution="Debug|*" Project="false" />
+    <Build Solution="Release|*" />
+  </Project>
 </Solution>

@@ -63,6 +63,11 @@
                     <TextBlock Text="F / Esc — Fullscreen" Style="{StaticResource ShortcutHintTextStyle}" Margin="10,2,0,2" />
                 </UniformGrid>
             </Border>
+            <TextBlock Text="© 2026 Darnok Technologies, Inc. All rights reserved."
+                       FontSize="10.5"
+                       Foreground="{StaticResource TextMutedBrush}"
+                       HorizontalAlignment="Center"
+                       Margin="0,14,0,0" />
         </StackPanel>
     </Border>
 </UserControl>

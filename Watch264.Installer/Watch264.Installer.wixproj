@@ -1,0 +1,22 @@
+<Project Sdk="WixToolset.Sdk/5.0.2">
+  <PropertyGroup>
+    <InstallerPlatform>x64</InstallerPlatform>
+    <OutputName>Watch264-$(Version)-x64</OutputName>
+    <SelfContained Condition="'$(SelfContained)' == ''">true</SelfContained>
+    <Watch264PublishDir>$(MSBuildProjectDirectory)\obj\$(Configuration)\publish</Watch264PublishDir>
+    <DefineConstants>$(DefineConstants);PublishDir=$(Watch264PublishDir);AppVersion=$(Version)</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="WixToolset.UI.wixext" Version="5.0.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Watch264\Watch264.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <Target Name="PublishWatch264" BeforeTargets="BeforeBuild">
+    <RemoveDir Directories="$(Watch264PublishDir)" />
+    <Exec Command='dotnet publish "..\Watch264\Watch264.csproj" -c $(Configuration) -r win-x64 --self-contained $(SelfContained) -o "$(Watch264PublishDir)" -p:Version=$(Version) -p:DebugType=none -p:DebugSymbols=false' />
+  </Target>
+</Project>

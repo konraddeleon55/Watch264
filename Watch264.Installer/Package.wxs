@@ -1,0 +1,46 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="Watch264"
+           Manufacturer="Darnok Technologies, Inc."
+           Version="$(var.AppVersion)"
+           UpgradeCode="E4A7C2B9-5D31-4F8A-9C12-7B6E8A4D2F10"
+           Scope="perMachine"
+           InstallerVersion="500">
+    <SummaryInformation Description="Watch264 — H.264 Annex-B Bitstream Media Player"
+                        Comments="Copyright © 2026 Darnok Technologies, Inc. All rights reserved." />
+
+    <MajorUpgrade DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <Icon Id="Watch264Icon.ico" SourceFile="..\Watch264\Assets\Watch264.ico" />
+    <Property Id="ARPPRODUCTICON" Value="Watch264Icon.ico" />
+    <Property Id="ARPHELPLINK" Value="https://github.com/konraddeleon55/Watch264" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/konraddeleon55/Watch264" />
+
+    <UIRef Id="Watch264_FeatureTree" />
+
+    <Feature Id="MainFeature"
+             Title="Watch264"
+             Description="Watch264 H.264 Annex-B bitstream media player and FFmpeg runtime libraries."
+             Level="1"
+             AllowAbsent="no"
+             ConfigurableDirectory="INSTALLFOLDER">
+      <ComponentGroupRef Id="AppExecutableComponents" />
+      <ComponentGroupRef Id="AppPublishedFiles" />
+      <ComponentGroupRef Id="StartMenuShortcutComponents" />
+
+      <Feature Id="FileAssociationsFeature"
+               Title="File Associations (.264, .h264, .avc)"
+               Description="Associate .264, .h264, and .avc raw H.264 bitstream files with Watch264."
+               Level="1">
+        <ComponentGroupRef Id="FileAssociationComponents" />
+      </Feature>
+
+      <Feature Id="DesktopShortcutFeature"
+               Title="Desktop Shortcut"
+               Description="Create a shortcut to Watch264 on the Desktop."
+               Level="1">
+        <ComponentGroupRef Id="DesktopShortcutComponents" />
+      </Feature>
+    </Feature>
+  </Package>
+</Wix>

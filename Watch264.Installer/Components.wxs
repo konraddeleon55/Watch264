@@ -1,0 +1,63 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Fragment>
+    <ComponentGroup Id="AppExecutableComponents" Directory="INSTALLFOLDER">
+      <Component Id="Watch264ExeComponent" Guid="*">
+        <File Id="Watch264Exe" Source="$(var.PublishDir)\Watch264.exe" KeyPath="yes" />
+        <RegistryValue Root="HKLM" Key="SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\Watch264.exe" Value="[#Watch264Exe]" Type="string" />
+        <RegistryValue Root="HKLM" Key="SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\Watch264.exe" Name="Path" Value="[INSTALLFOLDER]" Type="string" />
+      </Component>
+    </ComponentGroup>
+
+    <ComponentGroup Id="AppPublishedFiles" Directory="INSTALLFOLDER">
+      <Files Include="$(var.PublishDir)\**">
+        <Exclude Files="$(var.PublishDir)\Watch264.exe" />
+        <Exclude Files="$(var.PublishDir)\*.pdb" />
+      </Files>
+    </ComponentGroup>
+
+    <ComponentGroup Id="StartMenuShortcutComponents" Directory="AppProgramMenuFolder">
+      <Component Id="StartMenuShortcutComponent" Guid="*">
+        <Shortcut Id="StartMenuShortcut"
+                  Name="Watch264"
+                  Description="H.264 Annex-B Bitstream Media Player"
+                  Target="[INSTALLFOLDER]Watch264.exe"
+                  WorkingDirectory="INSTALLFOLDER"
+                  Icon="Watch264Icon.ico" />
+        <RemoveFolder Id="RemoveAppProgramMenuFolder" On="uninstall" />
+        <RegistryValue Root="HKCU" Key="Software\Watch264" Name="StartMenuShortcut" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+
+    <ComponentGroup Id="DesktopShortcutComponents" Directory="DesktopFolder">
+      <Component Id="DesktopShortcutComponent" Guid="*">
+        <Shortcut Id="DesktopShortcut"
+                  Name="Watch264"
+                  Description="H.264 Annex-B Bitstream Media Player"
+                  Target="[INSTALLFOLDER]Watch264.exe"
+                  WorkingDirectory="INSTALLFOLDER"
+                  Icon="Watch264Icon.ico" />
+        <RegistryValue Root="HKCU" Key="Software\Watch264" Name="DesktopShortcut" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+
+    <ComponentGroup Id="FileAssociationComponents" Directory="INSTALLFOLDER">
+      <Component Id="H264FileAssociationsComponent" Guid="*">
+        <RegistryValue Root="HKLM" Key="Software\Watch264" Name="FileAssociations" Type="integer" Value="1" KeyPath="yes" />
+
+        <RegistryValue Root="HKLM" Key="SOFTWARE\Classes\.264" Value="Watch264.H264Bitstream" Type="string" />
+        <RegistryValue Root="HKLM" Key="SOFTWARE\Classes\.264" Name="Content Type" Value="video/h264" Type="string" />
+
+        <RegistryValue Root="HKLM" Key="SOFTWARE\Classes\.h264" Value="Watch264.H264Bitstream" Type="string" />
+        <RegistryValue Root="HKLM" Key="SOFTWARE\Classes\.h264" Name="Content Type" Value="video/h264" Type="string" />
+
+        <RegistryValue Root="HKLM" Key="SOFTWARE\Classes\.avc" Value="Watch264.H264Bitstream" Type="string" />
+        <RegistryValue Root="HKLM" Key="SOFTWARE\Classes\.avc" Name="Content Type" Value="video/h264" Type="string" />
+
+        <RegistryValue Root="HKLM" Key="SOFTWARE\Classes\Watch264.H264Bitstream" Value="H.264 Annex-B Bitstream" Type="string" />
+        <RegistryValue Root="HKLM" Key="SOFTWARE\Classes\Watch264.H264Bitstream\DefaultIcon" Value="[INSTALLFOLDER]Watch264.exe,0" Type="string" />
+        <RegistryValue Root="HKLM" Key="SOFTWARE\Classes\Watch264.H264Bitstream\shell\open" Value="Open" Type="string" />
+        <RegistryValue Root="HKLM" Key="SOFTWARE\Classes\Watch264.H264Bitstream\shell\open\command" Value="&quot;[INSTALLFOLDER]Watch264.exe&quot; &quot;%1&quot;" Type="string" />
+      </Component>
+    </ComponentGroup>
+  </Fragment>
+</Wix>

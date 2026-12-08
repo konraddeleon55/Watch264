@@ -9,6 +9,7 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <PlatformTarget>x64</PlatformTarget>
     <ApplicationIcon>Assets\Watch264.ico</ApplicationIcon>
+    <Description>H.264 Annex-B Bitstream Media Player</Description>
   </PropertyGroup>
   <ItemGroup>
     <Resource Include="Assets\logo.png" />

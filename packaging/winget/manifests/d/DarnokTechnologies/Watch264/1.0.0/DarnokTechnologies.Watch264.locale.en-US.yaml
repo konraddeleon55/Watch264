@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.10.0.schema.json
+
+PackageIdentifier: DarnokTechnologies.Watch264
+PackageVersion: 1.0.0
+PackageLocale: en-US
+Publisher: Darnok Technologies, Inc.
+PublisherUrl: https://github.com/konraddeleon55/Watch264
+PublisherSupportUrl: https://github.com/konraddeleon55/Watch264/issues
+Author: Darnok Technologies, Inc.
+PackageName: Watch264
+PackageUrl: https://github.com/konraddeleon55/Watch264
+License: MIT
+LicenseUrl: https://github.com/konraddeleon55/Watch264/blob/master/LICENSE
+Copyright: Copyright (c) 2026 Darnok Technologies, Inc. All rights reserved.
+CopyrightUrl: https://github.com/konraddeleon55/Watch264/blob/master/LICENSE
+ShortDescription: A fast, frame-accurate raw H.264 Annex-B bitstream player and inspector for Windows.
+Description: |-
+  Watch264 is a Windows desktop player and bitstream inspector for raw H.264 Annex-B elementary streams (.264, .h264, .avc).
+  It supports parallel NAL indexing, frame-accurate scrubbing and stepping, IDR keyframe navigation, SPS/slice inspection, zoom/pan, lossless MP4 remuxing, and PNG snapshots.
+Moniker: watch264
+Tags:
+- annex-b
+- avc
+- bitstream
+- ffmpeg
+- h264
+- media-player
+- video
+- video-inspector
+ReleaseNotesUrl: https://github.com/konraddeleon55/Watch264/releases/tag/v1.0.0
+ManifestType: defaultLocale
+ManifestVersion: 1.10.0

@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.10.0.schema.json
+
+PackageIdentifier: DarnokTechnologies.Watch264
+PackageVersion: 1.0.0
+InstallerLocale: en-US
+MinimumOSVersion: 10.0.0.0
+InstallerType: wix
+Scope: machine
+InstallModes:
+- interactive
+- silent
+- silentWithProgress
+UpgradeBehavior: install
+FileExtensions:
+- 264
+- avc
+- h264
+ReleaseDate: 2026-12-08
+AppsAndFeaturesEntries:
+- DisplayName: Watch264
+  Publisher: Darnok Technologies, Inc.
+  DisplayVersion: 1.0.0
+  ProductCode: '{76485046-B35D-45F3-B88D-BDEEC0D7D631}'
+  UpgradeCode: '{E4A7C2B9-5D31-4F8A-9C12-7B6E8A4D2F10}'
+  InstallerType: msi
+Installers:
+- Architecture: x64
+  InstallerUrl: https://github.com/konraddeleon55/Watch264/releases/download/v1.0.0/Watch264-1.0.0-x64.msi
+  InstallerSha256: 87218472AEC08DBFBE0F3BCF8F4D830923B5C12E8EFF9B85659D3B66751387EF
+  ProductCode: '{76485046-B35D-45F3-B88D-BDEEC0D7D631}'
+ManifestType: installer
+ManifestVersion: 1.10.0

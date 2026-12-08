@@ -1,0 +1,160 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Semantic version without v prefix (e.g. 1.0.0)'
+        required: true
+        type: string
+      prerelease:
+        description: 'Mark GitHub release as a pre-release'
+        required: false
+        default: false
+        type: boolean
+      publish_winget:
+        description: 'Also submit update PR to microsoft/winget-pkgs (requires WINGET_TOKEN secret and an existing package)'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      tag: ${{ steps.version.outputs.tag }}
+      is_prerelease: ${{ steps.version.outputs.is_prerelease }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Resolve release version
+        id: version
+        shell: pwsh
+        run: |
+          if ("${{ github.event_name }}" -eq "workflow_dispatch") {
+            $rawVersion = "${{ inputs.version }}"
+            $isPrerelease = "${{ inputs.prerelease }}"
+          }
+          else {
+            $rawVersion = "${{ github.ref_name }}"
+            $isPrerelease = "false"
+          }
+
+          $cleanVersion = $rawVersion.Trim() -replace '^v', ''
+          if ($cleanVersion -notmatch '^\d+\.\d+\.\d+$') {
+            throw "Invalid version '$cleanVersion'. WiX requires '<major>.<minor>.<patch>' (e.g. 1.0.0)."
+          }
+
+          "version=$cleanVersion" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          "tag=v$cleanVersion" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          "is_prerelease=$($isPrerelease.ToLowerInvariant())" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Run automated tests
+        run: dotnet test Watch264.Tests/Watch264.Tests.csproj -c Release --verbosity normal
+
+      - name: Build self-contained MSI installer
+        shell: pwsh
+        run: .\build-installer.ps1 -Configuration Release -Version "${{ steps.version.outputs.version }}"
+
+      - name: Package release assets and checksums
+        shell: pwsh
+        run: |
+          $version = "${{ steps.version.outputs.version }}"
+          $assetsDir = Join-Path $env:RUNNER_TEMP "release-assets"
+          New-Item -ItemType Directory -Path $assetsDir -Force | Out-Null
+
+          $msiName = "Watch264-$version-x64.msi"
+          $msiSource = Get-ChildItem -Path "Watch264.Installer\bin" -Filter $msiName -Recurse |
+            Sort-Object LastWriteTime -Descending |
+            Select-Object -First 1
+          if ($null -eq $msiSource) {
+            throw "Built MSI '$msiName' not found under Watch264.Installer\bin."
+          }
+
+          $msiDest = Join-Path $assetsDir $msiName
+          Copy-Item -Path $msiSource.FullName -Destination $msiDest -Force
+
+          $publishDir = "Watch264.Installer\obj\Release\publish"
+          if (-not (Test-Path $publishDir)) {
+            throw "Publish directory '$publishDir' not found."
+          }
+
+          $portableStage = Join-Path $env:RUNNER_TEMP "portable-stage"
+          if (Test-Path $portableStage) {
+            Remove-Item -Path $portableStage -Recurse -Force
+          }
+          New-Item -ItemType Directory -Path $portableStage -Force | Out-Null
+
+          Copy-Item -Path "$publishDir\*" -Destination $portableStage -Recurse -Exclude "*.pdb"
+
+          $zipName = "Watch264-$version-win-x64-portable.zip"
+          $zipDest = Join-Path $assetsDir $zipName
+          Compress-Archive -Path "$portableStage\*" -DestinationPath $zipDest -CompressionLevel Optimal -Force
+
+          $msiHash = (Get-FileHash -Path $msiDest -Algorithm SHA256).Hash.ToLowerInvariant()
+          $zipHash = (Get-FileHash -Path $zipDest -Algorithm SHA256).Hash.ToLowerInvariant()
+          $checksumLines = @(
+            "$msiHash  $msiName",
+            "$zipHash  $zipName"
+          )
+          $checksumPath = Join-Path $assetsDir "SHA256SUMS.txt"
+          [System.IO.File]::WriteAllLines($checksumPath, $checksumLines, [System.Text.UTF8Encoding]::new($false))
+
+      - name: Generate WinGet manifests for release MSI
+        shell: pwsh
+        run: |
+          $version = "${{ steps.version.outputs.version }}"
+          $msiPath = Join-Path $env:RUNNER_TEMP "release-assets\Watch264-$version-x64.msi"
+          $manifestOut = Join-Path $env:RUNNER_TEMP "winget-manifests"
+          .\packaging\winget\generate-manifests.ps1 `
+            -Version $version `
+            -MsiPath $msiPath `
+            -OutputRoot $manifestOut `
+            -Repository "${{ github.repository }}"
+
+      - name: Upload WinGet manifests artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: winget-manifests-v${{ steps.version.outputs.version }}
+          path: ${{ runner.temp }}/winget-manifests
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          name: Watch264 ${{ steps.version.outputs.tag }}
+          generate_release_notes: true
+          prerelease: ${{ steps.version.outputs.is_prerelease == 'true' }}
+          files: |
+            ${{ runner.temp }}/release-assets/Watch264-${{ steps.version.outputs.version }}-x64.msi
+            ${{ runner.temp }}/release-assets/Watch264-${{ steps.version.outputs.version }}-win-x64-portable.zip
+            ${{ runner.temp }}/release-assets/SHA256SUMS.txt
+
+  publish-winget:
+    needs: release
+    if: ${{ needs.release.outputs.is_prerelease != 'true' && (vars.ENABLE_WINGET_PUBLISH == 'true' || inputs.publish_winget == true) }}
+    runs-on: windows-latest
+
+    steps:
+      - name: Submit WinGet package update PR
+        uses: vedantmgoyal9/winget-releaser@main
+        with:
+          identifier: DarnokTechnologies.Watch264
+          version: ${{ needs.release.outputs.version }}
+          release-tag: ${{ needs.release.outputs.tag }}
+          installers-regex: '\.msi$'
+          token: ${{ secrets.WINGET_TOKEN }}
